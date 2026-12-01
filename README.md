@@ -98,4 +98,4 @@ Predictions are experimental and are not financial advice or guaranteed trading 
 
 ## Dashboard Preview
 
-![NSE Realtime Prediction Dashboard](docs/images/nse-dashboard.png)
+![NSE Realtime Prediction Dashboard](https://raw.githubusercontent.com/kevinraju/nse_realtime_prediction/main/docs/images/nse-dashboard.png)
