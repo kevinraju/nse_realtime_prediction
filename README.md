@@ -2,6 +2,10 @@
 
 An experimental machine learning project for predicting the short-term direction of NSE stocks using historical market data, Python, Random Forest and AWS SageMaker.
 
+## Project Workflow
+
+![NSE Prediction Workflow](docs/images/workflow.png)
+
 ## Project Overview
 
 This project explores whether historical stock market patterns can help predict price direction over a five-minute horizon.
