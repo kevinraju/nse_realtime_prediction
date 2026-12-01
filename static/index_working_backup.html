@@ -1,0 +1,758 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NSE Prediction Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 18px;
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: #f1f5f9;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .symbol {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .tag {
+            background: #334155;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+
+        .direction {
+            font-size: 42px;
+            font-weight: bold;
+            margin: 24px 0 6px;
+        }
+
+        .DOWN {
+            color: #f87171;
+        }
+
+        .NEUTRAL {
+            color: #fbbf24;
+        }
+
+        .UP {
+            color: #34d399;
+        }
+
+        .probability {
+            margin-top: 22px;
+        }
+
+        .probability-heading {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .bar {
+            height: 10px;
+            background: #334155;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .down-fill {
+            background: #f87171;
+        }
+
+        .neutral-fill {
+            background: #fbbf24;
+        }
+
+        .up-fill {
+            background: #34d399;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .details {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .warning {
+            color: #fbbf24;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #message {
+            margin-top: 14px;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+
+        @media (max-width: 500px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+       .candle-info {
+    margin-top: 12px;
+    padding: 12px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #e2e8f0;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.candle-info strong {
+    color: #38bdf8;
+}
+
+.candle-info span {
+    margin-right: 14px;
+}
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <h1>NSE Prediction Dashboard</h1>
+        <div class="subtitle">
+            Historical RELIANCE stock direction prediction
+        </div>
+    </header>
+
+    <section class="card">
+        <div class="top-row">
+            <div class="symbol">RELIANCE</div>
+            <div class="tag">5-minute horizon</div>
+        </div>
+
+        <div id="direction" class="direction">---</div>
+
+        <div class="subtitle" id="prediction-label">
+            Waiting for prediction
+        </div>
+
+        <div class="probability">
+            <div class="probability-heading">
+                <span>DOWN</span>
+                <span id="down-value">--%</span>
+            </div>
+            <div class="bar">
+                <div id="down-bar" class="fill down-fill"></div>
+            </div>
+        </div>
+
+        <div class="probability">
+            <div class="probability-heading">
+                <span>NEUTRAL</span>
+                <span id="neutral-value">--%</span>
+            </div>
+            <div class="bar">
+                <div id="neutral-bar" class="fill neutral-fill"></div>
+            </div>
+        </div>
+
+        <div class="probability">
+            <div class="probability-heading">
+                <span>UP</span>
+                <span id="up-value">--%</span>
+            </div>
+            <div class="bar">
+                <div id="up-bar" class="fill up-fill"></div>
+            </div>
+        </div>
+
+        <button id="refresh-button" onclick="loadPrediction()">
+            Refresh Prediction
+        </button>
+
+        <div id="message">Not loaded yet.</div>
+    </section>
+
+    <section class="card">
+        <h3>Prediction Details</h3>
+
+        <div class="details">
+            <div>Symbol: <span id="symbol">RELIANCE</span></div>
+            <div>Timestamp: <span id="timestamp">--</span></div>
+            <div>Horizon: <span id="horizon">5 minutes</span></div>
+            <div>Data source: Historical Kaggle dataset</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="warning">
+            Experimental model. Probabilities are not calibrated.
+            This dashboard uses historical Kaggle data and does not
+            provide live NSE market predictions or financial advice.
+        </div>
+    </section>
+
+</div>
+
+<script>
+async function loadPrediction() {
+    const button = document.getElementById("refresh-button");
+    const message = document.getElementById("message");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+    message.textContent = "Fetching latest historical prediction...";
+
+    try {
+        const response = await fetch("/predict/latest");
+
+        if (!response.ok) {
+            throw new Error("API returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        const direction = document.getElementById("direction");
+        direction.textContent = data.predicted_direction;
+        direction.className = "direction " + data.predicted_direction;
+
+        document.getElementById("prediction-label").textContent =
+            "Highest predicted class probability";
+
+        const probabilities = [
+            ["down", data.probability_down],
+            ["neutral", data.probability_neutral],
+            ["up", data.probability_up]
+        ];
+
+        probabilities.forEach(([name, value]) => {
+            const percentage = value * 100;
+
+            document.getElementById(name + "-value").textContent =
+                percentage.toFixed(2) + "%";
+
+            document.getElementById(name + "-bar").style.width =
+                percentage + "%";
+        });
+
+        document.getElementById("symbol").textContent = data.symbol;
+        document.getElementById("timestamp").textContent = data.timestamp;
+        document.getElementById("horizon").textContent =
+            data.prediction_horizon_minutes + " minutes";
+
+        message.textContent = "Prediction loaded successfully.";
+    }
+    catch (error) {
+        message.textContent = "Error: " + error.message;
+    }
+    finally {
+        button.disabled = false;
+        button.textContent = "Refresh Prediction";
+    }
+}
+
+loadPrediction();
+
+
+async function loadHistoricalPrediction() {
+    const rowInput = document.getElementById("historyRow");
+    const result = document.getElementById("historyResult");
+    const rowIndex = Number(rowInput.value);
+
+    if (!Number.isInteger(rowIndex) || rowIndex < 0) {
+        result.textContent = "Please enter a valid row number.";
+        return;
+    }
+
+    result.textContent = "Loading historical prediction...";
+
+    try {
+        const response = await fetch("/predict/at/" + rowIndex);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "API returned HTTP " + response.status);
+        }
+
+        const down = Number(data.probability_down) * 100;
+        const neutral = Number(data.probability_neutral) * 100;
+        const up = Number(data.probability_up) * 100;
+
+        const highest = Math.max(down, neutral, up);
+
+        let strength = "Weak";
+        if (highest >= 60) {
+            strength = "Strong";
+        } else if (highest >= 45) {
+            strength = "Moderate";
+        }
+
+        result.innerHTML = `
+            <h3>${data.predicted_direction}</h3>
+            <p><strong>Row:</strong> ${data.row_index}</p>
+            <p><strong>Timestamp (IST):</strong>
+                ${formatIST(data.timestamp)}
+            </p>
+            <p><strong>Prediction horizon:</strong>
+                ${data.prediction_horizon_minutes} minutes
+            </p>
+
+            <div class="history-probability">
+                <div class="probability-heading">
+                    <span>DOWN</span>
+                    <span>${down.toFixed(2)}%</span>
+                </div>
+                <div class="bar">
+                    <div class="fill down-fill" style="width:${down}%"></div>
+                </div>
+            </div>
+
+            <div class="history-probability">
+                <div class="probability-heading">
+                    <span>NEUTRAL</span>
+                    <span>${neutral.toFixed(2)}%</span>
+                </div>
+                <div class="bar">
+                    <div class="fill neutral-fill" style="width:${neutral}%"></div>
+                </div>
+            </div>
+
+            <div class="history-probability">
+                <div class="probability-heading">
+                    <span>UP</span>
+                    <span>${up.toFixed(2)}%</span>
+                </div>
+                <div class="bar">
+                    <div class="fill up-fill" style="width:${up}%"></div>
+                </div>
+            </div>
+
+            <p><strong>Prediction strength:</strong>
+                ${strength} (${highest.toFixed(2)}%)
+            </p>
+
+            <div class="strength-track">
+                <div class="strength-fill" style="width:${highest}%"></div>
+            </div>
+
+            <p class="warning">${data.warning || ""}</p>
+        `;
+
+        await loadHistoricalChart(rowIndex);
+    }
+    catch (error) {
+        result.textContent = "Error: " + error.message;
+    }
+}
+
+
+// Convert Unix timestamp to Indian Standard Time
+function formatIST(timestamp) {
+    return new Date(Number(timestamp) * 1000).toLocaleString(
+        "en-IN",
+        {
+            timeZone: "Asia/Kolkata",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true
+        }
+    );
+}
+
+
+// Load and draw historical closing prices
+async function loadHistoricalChart(rowIndex) {
+    const canvas = document.getElementById("historyChart");
+    const message = document.getElementById("chartMessage");
+    const ctx = canvas.getContext("2d");
+
+    message.textContent = "Loading historical price candles...";
+
+    try {
+        const response = await fetch(
+            `/history/prices?limit=200&end_row=${rowIndex}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Could not load price history.");
+        }
+
+        const prices = data.prices;
+
+        if (!prices || prices.length === 0) {
+            throw new Error("No historical prices found.");
+        }
+
+        const rect = canvas.getBoundingClientRect();
+        const width = rect.width;
+        const height = 280;
+        const ratio = window.devicePixelRatio || 1;
+	canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        const left = 65;
+        const right = 15;
+        const top = 15;
+        const bottom = 45;
+
+        const chartWidth = width - left - right;
+        const chartHeight = height - top - bottom;
+
+        const minPrice = Math.min(...prices.map(p => Number(p.low)));
+        const maxPrice = Math.max(...prices.map(p => Number(p.high)));
+        const padding = Math.max((maxPrice - minPrice) * 0.08, 1);	
+
+        const min = minPrice - padding;
+        const max = maxPrice + padding;
+
+        const x = i =>
+            left + (i / Math.max(prices.length - 1, 1)) * chartWidth;
+
+        const y = price =>
+            top + ((max - price) / (max - min)) * chartHeight;
+
+        ctx.fillStyle = "#172235";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.font = "11px Arial";
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#94a3b8";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i <= 4; i++) {
+            const price = max - (i / 4) * (max - min);
+            const yy = top + (i / 4) * chartHeight;
+
+            ctx.beginPath();
+            ctx.moveTo(left, yy);
+            ctx.lineTo(width - right, yy);
+            ctx.stroke();
+
+            ctx.fillText(price.toFixed(2), left - 8, yy + 4);
+        }
+
+        // Draw OHLC candlesticks
+const candleWidth = Math.max(
+    2,
+    Math.min(8, chartWidth / prices.length * 0.65)
+);
+
+prices.forEach((point, i) => {
+    const open = Number(point.open);
+    const high = Number(point.high);
+    const low = Number(point.low);
+    const close = Number(point.close);
+
+    const px = x(i);
+
+    const isBullish = close >= open;
+    const candleColor = isBullish ? "#22c55e" : "#ef4444";
+
+    // High-low wick
+    ctx.strokeStyle = candleColor;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(px, y(high));
+    ctx.lineTo(px, y(low));
+    ctx.stroke();
+
+    // Open-close candle body
+    const bodyTop = y(Math.max(open, close));
+    const bodyBottom = y(Math.min(open, close));
+    const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
+
+    ctx.fillStyle = candleColor;
+    ctx.fillRect(
+        px - candleWidth / 2,
+        bodyTop,
+        candleWidth,
+        bodyHeight
+    );
+});
+
+
+// Show candle details when the mouse moves over the chart
+const info = document.getElementById("candleInfo");
+let baseChartImage = null;
+canvas.onmousemove = function(event) {
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+    
+
+const chartContainer = canvas.parentElement;
+chartContainer.style.position = "relative";
+
+const canvasRect = canvas.getBoundingClientRect();
+const containerRect = chartContainer.getBoundingClientRect();
+
+let crosshair = document.getElementById("crosshairOverlay");
+
+if (!crosshair) {
+    crosshair = document.createElement("div");
+    crosshair.id = "crosshairOverlay";
+    chartContainer.appendChild(crosshair);
+
+    const verticalLine = document.createElement("div");
+    verticalLine.id = "crosshairVertical";
+    crosshair.appendChild(verticalLine);
+
+    const horizontalLine = document.createElement("div");
+    horizontalLine.id = "crosshairHorizontal";
+    crosshair.appendChild(horizontalLine);
+    const priceLabel = document.createElement("div");
+    priceLabel.id = "crosshairPriceLabel";
+    crosshair.appendChild(priceLabel);
+}
+
+Object.assign(crosshair.style, {
+    position: "absolute",
+    left: (canvasRect.left - containerRect.left + left) + "px",
+    top: (canvasRect.top - containerRect.top + top) + "px",
+    width: chartWidth + "px",
+    height: chartHeight + "px",
+    pointerEvents: "none",
+    zIndex: "10"
+});
+
+Object.assign(document.getElementById("crosshairVertical").style, {
+    position: "absolute",
+    left: (mouseX - left) + "px",
+    top: "0px",
+    width: "1px",
+    height: chartHeight + "px",
+    background: "#94a3b8"
+});
+
+Object.assign(document.getElementById("crosshairHorizontal").style, {
+    position: "absolute",
+    left: "0px",
+    top: (mouseY - top) + "px",
+    width: chartWidth + "px",
+    height: "1px",
+    background: "#94a3b8"
+});
+// Clear and redraw the chart before drawing the crosshair
+
+    if (mouseX < left || mouseX > left + chartWidth) {
+        return;
+    }
+
+    const index = Math.round(
+        ((mouseX - left) / chartWidth) * (prices.length - 1)
+    );
+
+    const candle = prices[index];
+
+    const open = Number(candle.open);
+    const high = Number(candle.high);
+    const low = Number(candle.low);
+    const close = Number(candle.close);
+    const volume = Number(candle.volume);
+
+    const direction = close >= open ? "Bullish 🟢" : "Bearish 🔴";
+
+    info.innerHTML = `
+        <strong>${direction}</strong><br>
+        <span>Open: ${open.toFixed(2)}</span>
+        <span>High: ${high.toFixed(2)}</span>
+        <span>Low: ${low.toFixed(2)}</span>
+        <span>Close: ${close.toFixed(2)}</span><br>
+        <span>Volume: ${volume.toLocaleString("en-IN")}</span><br>
+        <span>Time: ${formatIST(candle.time)} IST</span>
+    `;
+};
+
+canvas.onmouseleave = function() {
+    info.textContent = "Move your mouse over a candle to see its details.";
+};
+
+               
+        const lastIndex = prices.length - 1;
+        const lastPrice = Number(prices[lastIndex].close);
+        const markerX = x(lastIndex);
+        const markerY = y(lastPrice);
+
+        // Vertical dashed marker
+        ctx.save();
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(markerX, top);
+        ctx.lineTo(markerX, top + chartHeight);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+
+        // Highlighted candle point
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(markerX, markerY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Marker label
+        ctx.font = "bold 11px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText("Prediction", markerX - 8, top + 12);
+
+        ctx.restore();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px Arial";
+        ctx.textAlign = "center";
+
+        for (let i = 0; i < 3; i++) {
+            const index = Math.round(
+                i * (prices.length - 1) / 2
+            );
+
+            const date = new Date(
+                Number(prices[index].time) * 1000
+            );
+
+            const label = date.toLocaleString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                day: "2-digit",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false
+            });
+
+            ctx.fillText(label, x(index), height - 12);
+        }
+
+        message.textContent =
+            `${data.count} historical candles loaded. ` +
+            `Latest candle: ${formatIST(prices[prices.length - 1].time)} IST.`;
+
+    } catch (error) {
+        message.textContent = "Chart error: " + error.message;
+    }
+}
+</script>
+
+<section class="card" style="margin-top: 24px;">
+    <h2>Historical Prediction Explorer</h2>
+    <p>Enter a historical row number to view the model's prediction.</p>
+
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input
+            type="number"
+            id="historyRow"
+            min="0"
+            value="100"
+            placeholder="Enter row number"
+            style="padding: 10px; border-radius: 6px; width: 180px;"
+        >
+
+        <button onclick="loadHistoricalPrediction()">
+            Explore Row
+        </button>
+    </div>
+
+    <div class="chart-container">
+    <h3>Historical RELIANCE Price Chart</h3>
+    <canvas id="historyChart"></canvas>
+    <div id="candleInfo" class="candle-info">
+       Move your mouse over a candle to see its details.
+    </div>
+    <div id="chartMessage" class="chart-note">
+        Explore a historical row to load its price chart.
+    </div>
+</div>
+
+<div id="historyResult" style="margin-top: 18px;">
+    Enter a row number and click Explore Row.
+</div>
+</section>
+
+
+</body>
+</html>

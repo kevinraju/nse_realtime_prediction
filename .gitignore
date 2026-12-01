@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+.venv_sklearn142/
+venv/
+
+# Secrets and credentials
+.env
+.aws/
+.aws-credentials
+
+# Data and trained models
+data/*.csv
+data/*.gz
+models/*.joblib
+models/*.pkl
+sagemaker_test_output/
+
+# AWS configuration and temporary files
+quotas.json
+
+# IDE and OS files
+.vscode/
+.DS_Store
+Thumbs.db
